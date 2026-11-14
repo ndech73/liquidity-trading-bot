@@ -196,8 +196,10 @@ result.
 
 | Date | Idea | k | A | B | C | D | E | G | H | I | F | Notes |
 |------|------|---|---|---|---|---|---|---|---|---|---|-------|
+| 2026-11-14 | Daily Compression Breakout | 13 | FAIL | FAIL | FAIL | FAIL | PASS | FAIL | FAIL | FAIL | - | NO EDGE FOUND: failed A, B, C, D, G, H, I |
 
 ## 12. Changelog
 
 - 2026-11-14: File created before any data download and before any code.
 - 2026-11-14: Weekend candles were found by the data check, before any outcome was seen: Sundays 2016-05-22, 2016-05-29, 2016-06-05, 2016-06-12, 2016-06-19 and 2024-10-27 on all six pairs, and Saturday 2009-10-31 on USDCAD and EURJPY. Decision: a Sunday candle is merged into the following Monday candle (open from the Sunday, highest high and lowest low of both, close from the Monday). A Saturday candle is merged into the preceding Friday candle (open from the Friday, highest high and lowest low of both, close from the Saturday). Cleaned files are saved as SYMBOL_D1CLEAN.csv and used for all tests. The same merge rule is applied to the hold-out period, where only counts, never dates or prices, are looked at.
+- 2026-11-14: Final test run executed once on development data. All section 8 validity checks passed. Idea 13 failed tests A, B, C, D, G, H, and I. Only Test E passed. Idea 13 is closed. No re-runs. Any next idea starts at k = 14.
