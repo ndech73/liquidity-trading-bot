@@ -132,7 +132,9 @@ in the Test Log and must not be chosen by looking at which way it moves the resu
 
 | Date | Idea | k | A | B | C | D | E | F | Notes |
 |------|------|---|---|---|---|---|---|---|-------|
+| 2026-11-14 | H4 Trap with Fixed 1.5 ATR Target | 14 | FAIL | FAIL | FAIL | FAIL | PASS | - | NO EDGE FOUND: failed A, B, C, D |
 
 ## 10. Changelog
 
 - 2026-11-14: File created before any code or simulation run. Idea 14 defined with fixed 1.5 ATR target, 1.5 ATR stop, 6-bar time limit.
+- 2026-11-14: Single final run on development data completed. All Section 6 checks passed. Total trades: 2,251. Gross: +0.0399 ATR, cost_first: 0.0376 ATR, margin net: -0.0071 ATR. Idea 14 is closed. Any next idea starts at k = 15.
