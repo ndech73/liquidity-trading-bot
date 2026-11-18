@@ -1,0 +1,186 @@
+
+================================================================================
+STEP 1: CONFIRMING BROKER SERVER TIME & OVERLAP SESSION FROM SPREAD PATTERN
+================================================================================
+
+--- EURUSD Hourly Profile (Development Data) ---
+  Hour 0 (Rollover) Spread : 28.0 pts | Volume: 124.3
+  Hour 8 (London Open)     : 8.0 pts | Volume: 559.2
+  Hours 15-18 (Overlap)    : Avg Spread: 8.0 pts | Avg Volume: 1713.4
+  Hours 2-14 (Pre-overlap) : Avg Spread: 8.0 pts | Avg Volume: 766.1
+
+--- GBPUSD Hourly Profile (Development Data) ---
+  Hour 0 (Rollover) Spread : 56.0 pts | Volume: 163.6
+  Hour 8 (London Open)     : 9.0 pts | Volume: 702.5
+  Hours 15-18 (Overlap)    : Avg Spread: 9.0 pts | Avg Volume: 1845.7
+  Hours 2-14 (Pre-overlap) : Avg Spread: 9.0 pts | Avg Volume: 908.0
+
+--- EURJPY Hourly Profile (Development Data) ---
+  Hour 0 (Rollover) Spread : 81.0 pts | Volume: 300.3
+  Hour 8 (London Open)     : 13.0 pts | Volume: 1393.8
+  Hours 15-18 (Overlap)    : Avg Spread: 11.0 pts | Avg Volume: 2834.2
+  Hours 2-14 (Pre-overlap) : Avg Spread: 12.5 pts | Avg Volume: 1698.9
+
+--- USDCAD Hourly Profile (Development Data) ---
+  Hour 0 (Rollover) Spread : 48.0 pts | Volume: 115.4
+  Hour 8 (London Open)     : 12.0 pts | Volume: 539.9
+  Hours 15-18 (Overlap)    : Avg Spread: 12.0 pts | Avg Volume: 1670.1
+  Hours 2-14 (Pre-overlap) : Avg Spread: 12.0 pts | Avg Volume: 679.4
+
+--- USDCHF Hourly Profile (Development Data) ---
+  Hour 0 (Rollover) Spread : 73.0 pts | Volume: 228.4
+  Hour 8 (London Open)     : 9.0 pts | Volume: 520.9
+  Hours 15-18 (Overlap)    : Avg Spread: 9.0 pts | Avg Volume: 1436.1
+  Hours 2-14 (Pre-overlap) : Avg Spread: 9.0 pts | Avg Volume: 684.6
+
+--- NZDUSD Hourly Profile (Development Data) ---
+  Hour 0 (Rollover) Spread : 60.0 pts | Volume: 139.7
+  Hour 8 (London Open)     : 14.0 pts | Volume: 561.5
+  Hours 15-18 (Overlap)    : Avg Spread: 13.5 pts | Avg Volume: 1248.9
+  Hours 2-14 (Pre-overlap) : Avg Spread: 14.2 pts | Avg Volume: 658.5
+
+CONFIRMATION SUMMARY:
+1. Broker rollover occurs at Server Hour 0 with massive spread widening (3x to 8x baseline).
+2. Server hours 15:00 to 19:00 exhibit peak daily volume across all pairs, confirming London/NY overlap.
+
+================================================================================
+STEP 3: SIGNAL-COUNT CHECK ON DEVELOPMENT DATA (2022-10 to 2025-09)
+Strict Protocol: COUNTS ONLY, NO OUTCOMES CALCULATED
+================================================================================
+
+================================================================================
+STEP 2: PAIR COST SCREENING (H1 Median Spread/ATR in Hours 15-18 <= 0.06)
+Data: Pre-holdout Development Data (Strictly frozen before outcomes)
+================================================================================
+  EURUSD  : Overlap H1 Median Spread/ATR = 0.05549 -> INCLUDED
+  GBPUSD  : Overlap H1 Median Spread/ATR = 0.04382 -> INCLUDED
+  EURJPY  : Overlap H1 Median Spread/ATR = 0.04877 -> INCLUDED
+  USDCAD  : Overlap H1 Median Spread/ATR = 0.08482 -> EXCLUDED
+  USDCHF  : Overlap H1 Median Spread/ATR = 0.07317 -> EXCLUDED
+  NZDUSD  : Overlap H1 Median Spread/ATR = 0.13080 -> EXCLUDED
+
+COST SCREENING VERDICT:
+  Included Pairs (3) : ['EURUSD', 'GBPUSD', 'EURJPY']
+  Excluded Pairs (3) : ['USDCAD', 'USDCHF', 'NZDUSD'] (Reported, never replaced)
+
+SIGNAL COUNTS ACROSS ALL 6 PAIRS (2.92-Year Dev Window):
+-----------------------------------------------------------------
+  EURUSD   [INCLUDED] :  25 signals ( 8.6/year)
+  GBPUSD   [INCLUDED] :  36 signals (12.3/year)
+  EURJPY   [INCLUDED] :  21 signals ( 7.2/year)
+  USDCAD   [EXCLUDED] :  57 signals (19.5/year)
+  USDCHF   [EXCLUDED] :  40 signals (13.7/year)
+  NZDUSD   [EXCLUDED] :  32 signals (11.0/year)
+-----------------------------------------------------------------
+Total Signals in Included Basket (3 pairs) :  82 signals
+Annualized Rate for Included Basket      : 28.1 signals/year
+Required Trades for Pass Line 4          : >= 100 trades
+Hold-out Period Duration                 : 1.00 Year (2025-09-14 to 2026-09-13)
+Projected Hold-out Trades                : ~28 trades
+
+DECISION ON HOLDOUT CAPACITY:
+  -> CRITICAL WARNING: Projected holdout trades (~28) are FAR BELOW 100 trades.
+  -> Under Pass Line 4 (Fewer than 100 trades = 'not enough data' = FAIL),
+     1 year of holdout data is mathematically insufficient to reach 100 trades.
+
+================================================================================
+STEP 4: EXECUTING THE SINGLE HOLDOUT TEST (2025-09-14 to 2026-09-13)
+Included Pairs for Pass Line Judgment: ['EURUSD', 'GBPUSD', 'EURJPY']
+Strict Protocol: Opened ONCE, No parameter changes, No re-runs
+================================================================================
+
+Total Holdout Trades Generated (Included Basket): 32
+
+================================================================================
+OFFICIAL PASS LINE EVALUATION (ALL 5 MUST PASS)
+================================================================================
+
+Pass Line 4: Sample Size Check (>= 100 trades)
+  Observed Trades : 32
+  Required Trades : >= 100
+  Status          : FAIL (not enough data)
+
+Pass Line 1: Average Net Outcome in R > 0 & 95% Day-Resampling Range > 0
+  Average Gross R                 : -0.3736 R
+  Average 1.25x Spread Cost in R  : 0.0683 R (1.0x cost: 0.0547 R)
+  Average Net Outcome in R        : -0.4419 R
+  95% Day-Resample CI (2,000 runs): [-0.7120 R, -0.1382 R]
+  Status                          : FAIL
+
+Pass Line 2: Luck Chance < 0.01 (10,000 random-direction sets, seed 42)
+  Real Average Net R              : -0.4419 R
+  Monte Carlo Average Net R       : -0.0791 R
+  Luck Chance (P(sim >= real))    : 0.9905 (9905/10,000)
+  Threshold                       : < 0.01
+  Status                          : FAIL
+
+Pass Line 3: Positive in >= 2/3 of Included Pairs & >= 3 of 4 Quarters
+  Pairs Breakdown:
+    EURUSD  :  8 trades | Net: -0.3908 R | NON-POSITIVE
+    GBPUSD  : 12 trades | Net: -0.3637 R | NON-POSITIVE
+    EURJPY  : 12 trades | Net: -0.5541 R | NON-POSITIVE
+    Included Pairs Positive : 0/3 (0.0%) -> FAIL
+  Quarters Breakdown (4 Chronological Quarters):
+    Q1 (Sep-Dec)  :  6 trades | Net: -0.4813 R | NON-POSITIVE
+    Q2 (Dec-Mar)  :  7 trades | Net: -0.0316 R | NON-POSITIVE
+    Q3 (Mar-Jun)  :  9 trades | Net: -0.2432 R | NON-POSITIVE
+    Q4 (Jun-Sep)  : 10 trades | Net: -0.8842 R | NON-POSITIVE
+    Quarters Positive       : 0/4 -> FAIL
+  Line 3 Status             : FAIL
+
+Pass Line 5: Average Stays > 0 After Removing 3 Biggest Winning Trades
+  Top 3 Winning Trades Net R      : +1.6942 R, +1.6673 R, +0.8709 R
+  Average Net R Without Top 3     : -0.6335 R
+  Status                          : FAIL
+
+================================================================================
+INFORMATION ONLY METRICS (INCLUDED BASKET)
+================================================================================
+
+1. Exit Distribution and Average Net R per Exit Type:
+   stop_loss   : 17 trades ( 53.1%) | Avg Net R: -1.0804 R
+   target      :  1 trades (  3.1%) | Avg Net R: +1.6673 R
+   time_exit   : 14 trades ( 43.8%) | Avg Net R: +0.1828 R
+
+2. Time in Trade:
+   Median Duration : 60.0 minutes (1.00 hours)
+   Mean Duration   : 79.2 minutes (1.32 hours)
+
+3. Stop Size in Pips:
+   Average Stop Size : 17.2 pips
+   Median Stop Size  : 15.4 pips
+
+================================================================================
+GBPUSD SEPARATE REPORT (INFORMATION ONLY)
+================================================================================
+  Trades Count          : 12
+  Mean Gross R          : -0.3128 R
+  Mean Spread Cost R    : 0.0408 R
+  Mean Net R (1.25x)    : -0.3637 R
+  Win Rate              : 25.0%
+  Exit Breakdown:
+    stop_loss   : 6 trades (50.0%)
+    time_exit   : 5 trades (41.7%)
+    target      : 1 trades (8.3%)
+
+================================================================================
+EXCLUDED PAIRS REPORT (INFORMATION ONLY - NEVER REPLACED)
+================================================================================
+  USDCAD  : 13 trades | Net: +0.0798 R | Excluded due to cost
+  USDCHF  : 17 trades | Net: -0.3521 R | Excluded due to cost
+  NZDUSD  :  8 trades | Net: +0.4213 R | Excluded due to cost
+
+================================================================================
+FINAL VERDICT FOR IDEA 16
+================================================================================
+  Line 1 (Net R > 0 & 95% Day Bootstrap > 0) : FAIL
+  Line 2 (Luck Chance < 0.01)                : FAIL
+  Line 3 (>= 2/3 Pairs & >= 3/4 Quarters)    : FAIL
+  Line 4 (>= 100 Trades)                     : FAIL
+  Line 5 (Average > 0 Without Top 3 Wins)    : FAIL
+--------------------------------------------------------------------------------
+  VERDICT: FAIL -> IDEA 16 IS PERMANENTLY CLOSED.
+  (No re-run, no new numbers, no other timeframe, no flipped direction,
+   no other session, no pair added or dropped).
+================================================================================
+
