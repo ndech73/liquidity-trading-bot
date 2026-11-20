@@ -47,4 +47,46 @@
 - If any test fails, the idea is closed. No tuning and re-running.
 
 ## 8. Test Log
-- k=17: money rules + ATR percentile sizing. Signal: NOT CHOSEN YET.
+- k=17: all-three sweep levels, H1 entry, H4 levels, AUDJPY.
+
+## 9. Signal (idea k=17)
+
+### Pair and data
+- Pair(s): AUDJPY
+- Data: H1 candles, development data only (before 2025-09-14).
+  The hold-out is not touched.
+
+### Levels (all known only AFTER they are complete, never early)
+- Level type 1: previous day's high and low (server day).
+- Level type 2: H4 swing high/low. A swing high is an H4 high with
+  2 lower highs on each side. It becomes known only after the
+  2nd candle on its right closes.
+- Level type 3: equal highs/lows. Two H4 swing highs (or lows)
+  within 0.1 x ATR(H4) of each other. The extreme price is used
+  (max of the two swing highs for equal highs; min of the two swing
+  lows for equal lows).
+- A level is used once. After it is swept, it is removed.
+- Levels older than 5 days (120 hours) are removed.
+
+### Sweep and entry (H1)
+- High sweep: an H1 candle's high goes above the level by at least
+  0.1 x ATR(H1), and the same candle CLOSES back below the level.
+- Low sweep: an H1 candle's low goes below the level by at least
+  0.1 x ATR(H1), and the same candle CLOSES back above the level.
+- If the candle closes beyond the level: no signal (true breakout).
+- If one candle sweeps both a high level and a low level: skip (conflicted bar).
+- Sell after a high sweep. Buy after a low sweep.
+- Entry: the open of the NEXT H1 candle.
+- Entry hours: server 10:00 to 19:00 only (open of the entry candle).
+- If two levels in the same direction are swept by the same candle:
+  count as one signal.
+
+### Exit (from RULES_v3_money.md)
+- Stop: 0.5 x ATR(H1).
+- Target: 1.0 x ATR(H1).
+- Filter: ATR percentile 30 to 80 (rolling 250 H1 candles, past only).
+- Maximum stop: 10 pips (if 0.5 x ATR > 10 pips, skip trade).
+- Time exit: if neither is hit within 12 H1 candles, close at the
+  open of the 13th H1 candle.
+- Stop is checked before target inside the same candle.
+
