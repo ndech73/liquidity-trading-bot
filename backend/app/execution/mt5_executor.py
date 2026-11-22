@@ -5,6 +5,20 @@ from typing import Optional
 from loguru import logger
 
 
+from dataclasses import dataclass
+
+@dataclass(frozen=True)
+class Candle:
+    symbol: str
+    timeframe: str
+    timestamp: datetime
+    open: float
+    high: float
+    low: float
+    close: float
+    volume: Optional[float] = None
+
+
 class MT5Executor:
     """Thin execution adapter supporting both native Windows MT5 and Linux Wine bridge."""
 
@@ -177,7 +191,6 @@ class MT5Executor:
         if not self.mt5:
             raise RuntimeError("MT5 is not connected. Call connect() first.")
         from datetime import datetime, timezone
-        from app.analysis_engine.domain.candle import Candle, Timeframe as DomainTF
 
         tf_const = self._map_timeframe(timeframe)
         with MT5Executor._lock:
@@ -201,15 +214,6 @@ class MT5Executor:
                 ]
 
         domain_str = str(timeframe.value if hasattr(timeframe, "value") else timeframe).lower()
-        domain_norm = {
-            "m1": "1m", "m5": "5m", "m15": "15m", "m30": "30m",
-            "h1": "1h", "h4": "4h", "d1": "1d", "w1": "1w", "mn": "1mn", "mn1": "1mn"
-        }.get(domain_str, domain_str)
-
-        try:
-            domain_tf = DomainTF(domain_norm)
-        except ValueError:
-            domain_tf = DomainTF.M5
 
         candles = []
         for item in raw_list:
@@ -218,7 +222,7 @@ class MT5Executor:
             candles.append(
                 Candle(
                     symbol=symbol,
-                    timeframe=domain_tf,
+                    timeframe=domain_str,
                     timestamp=datetime.fromtimestamp(int(t_val), tz=timezone.utc),
                     open=float(o_val),
                     high=float(h_val),

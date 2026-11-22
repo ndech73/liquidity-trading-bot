@@ -1,0 +1,55 @@
+================================================================================
+RULES_v3.md - IDEA 13: DAILY COMPRESSION BREAKOUT (FINAL RUN)
+================================================================================
+
+--- VALIDITY CHECKS (RULES_v3.md Section 8) ---
+Last development candle < 2025-09-14: PASS (latest: 2025-09-12 00:00:00)
+Hold-out log line count unchanged: PASS (lines: 0)
+All six pairs have trades: PASS (6/6)
+No two trades overlap on same pair: PASS
+Every entry is day after its signal: PASS
+All validity checks: PASS
+
+--- PERFORMANCE BY PAIR ---
+Symbol   Trades   Gross (ATR)    Spread (ATR)   Swap (ATR)     Net (ATR)   
+------------------------------------------------------------------------
+EURUSD   86            -0.3783        0.0185        0.1158     -0.5173
+GBPUSD   77            -0.0519        0.0158        0.0609     -0.1326
+USDCHF   75            -0.4347        0.0259        0.2301     -0.6972
+USDCAD   67            +0.2598        0.0293        0.0773     +0.1459
+NZDUSD   73            -0.0302        0.0372        0.0446     -0.1213
+EURJPY   76            -0.0330        0.0209        0.2161     -0.2752
+------------------------------------------------------------------------
+Total    454           -0.1243        0.0243        0.1250     -0.2797
+
+--- EXIT REASONS ---
+  stop_loss     :  184 ( 40.5%)
+  channel_exit  :  267 ( 58.8%)
+  data_end      :    3 (  0.7%)
+  gap_exit      :    0 (  0.0%)
+
+--- TEST G NEIGHBOUR RUNS ---
+  Breakout range 10 days   : -0.0334 ATR (557 trades) -> FAIL
+  Breakout range 30 days   : -0.2135 ATR (391 trades) -> FAIL
+  Exit range 5 days        : -0.1328 ATR (516 trades) -> FAIL
+  Exit range 15 days       : -0.1040 ATR (409 trades) -> FAIL
+  Squeeze cut-off 10%      : -0.0873 ATR (324 trades) -> FAIL
+  Squeeze cut-off 30%      : -0.1746 ATR (552 trades) -> FAIL
+
+--- TESTS SUMMARY ---
+Trades: 454 (Part 1: 371, Part 2: 83)    ideas tried (k): 13
+Average outcome: -0.1243 ATR    average spread cost: 0.0243 ATR    average swap cost: 0.1250 ATR
+
+A  pattern exists           FAIL   99.615% range: -0.5853 to +0.5463 (low end must be above 0)
+B  beats costs              FAIL   outcome minus 1.25x spread - swap: -0.2797 (must be above 0)
+C  beats random             FAIL   beat 1856 of 10000 random runs (need >= 9993)
+D  repeats                  FAIL   pairs above 0: 1/6 (need 4), years above 0: 29.4% (5/17, need 70%)
+E  enough data              PASS   454 trades (need 300) and 371 in Part 1 (need 100)
+G  stable (neighbours)      FAIL   0/6 neighbour settings above 0 (need 4)
+H  fresh data stands alone  FAIL   Part 1 net: -0.2290 (need > 0), Part 2 gross: -0.3899 (need > 0)
+I  not one lucky slice      FAIL   best year: 0.0% of total, best pair: 0.0% of total (both must be <= 50%)
+
+VERDICT: NO EDGE FOUND: failed A, B, C, D, G, H, I
+
+--- TEST LOG ROW (to paste into RULES_v3.md) ---
+| 2026-11-14 | Daily Compression Breakout | 13 | FAIL | FAIL | FAIL | FAIL | PASS | FAIL | FAIL | FAIL | - | NO EDGE FOUND: failed A, B, C, D, G, H, I |

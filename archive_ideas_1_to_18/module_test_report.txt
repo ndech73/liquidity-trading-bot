@@ -1,0 +1,133 @@
+================================================================================
+MODULE-BY-MODULE RESEARCH TEST: IDEA 12 (H4 FALSE-BREAKOUT TRAP)
+Execution following module_test_plan.md strictly.
+================================================================================
+
+================================================================================
+TEST 1: MODULE 1 — CORE ENTRY SIGNAL (Raw 24h Trap)
+Slice: Slice 1 (Entry Signal) [2022-12-01 to 2023-04-20]
+Design: Forward move at 6 H4 candles (24h) with NO stop and NO target.
+Pass Line: Mean > 0, 95% CI low > 0, luck chance < 0.05, pairs >= 4/6.
+================================================================================
+Signals evaluated:      775
+Mean move (6 candles):  +0.0014 ATR
+Win rate (% positive):  49.0%
+95% Bootstrap CI:       [-0.1193, +0.1213]
+Luck chance:            50.22% (0.5022)
+Pairs positive:         2/6
+By Pair:
+  EURUSD  : 125 signals | Mean: -0.1711 ATR | Win:  41.6%
+  GBPUSD  : 135 signals | Mean: +0.1354 ATR | Win:  49.6%
+  USDCHF  : 141 signals | Mean: -0.0501 ATR | Win:  51.8%
+  USDCAD  : 123 signals | Mean: -0.0783 ATR | Win:  46.3%
+  NZDUSD  : 120 signals | Mean: +0.2285 ATR | Win:  58.3%
+  EURJPY  : 131 signals | Mean: -0.0501 ATR | Win:  46.6%
+VERDICT TEST 1: FAIL
+
+================================================================================
+TEST 2: MODULE 2 — FILTER 1 (Market Regime Shield rho < 0)
+Slice: Slice 2 (Filter 1: Regime) [2023-04-21 to 2023-09-10]
+Design: Compare Filtered (rho < 0) vs Unfiltered (raw trap) forward move.
+Pass Line: Filtered mean > Unfiltered mean AND 95% CI low of delta > 0.
+================================================================================
+Unfiltered signals:     754 | Mean: +0.0513 ATR
+Filtered signals:       549 | Mean: +0.1249 ATR
+Signals removed:        205 (27.2%)
+Mean Difference (Gain): +0.0736 ATR
+95% Bootstrap CI of Gain: [-0.1064, +0.2682]
+VERDICT TEST 2: FAIL
+
+================================================================================
+TEST 3: MODULE 3 — FILTER 2 (Cost Toll & Blackout Guard)
+Slice: Slice 3 (Filter 2: Cost Guard) [2023-09-11 to 2024-01-31]
+Design: Compare Filtered (spread <= 15% ATR & no blackout) vs Unfiltered (regime only).
+Pass Line: Filtered mean > Unfiltered mean AND 95% CI low of delta > 0.
+================================================================================
+Unfiltered signals:     575 | Mean: -0.0054 ATR
+Filtered signals:       423 | Mean: +0.0708 ATR
+Signals removed:        152 (26.4%)
+Mean Difference (Gain): +0.0762 ATR
+95% Bootstrap CI of Gain: [-0.1152, +0.2830]
+VERDICT TEST 3: FAIL
+
+================================================================================
+TEST 4: MODULE 4 — STOP-LOSS MODULE (1.5 ATR Stop Loss)
+Slice: Slice 4 (Stop Loss) [2024-02-01 to 2024-06-20]
+Design: Tested with RANDOM entries (seed 42). Compare Stop ON vs Stop OFF.
+Pass Line: Stop ON mean > Stop OFF mean AND 95% CI low of delta > 0.
+================================================================================
+Random trades tested:   386
+Mean Outcome Stop OFF:  +0.1055 ATR
+Mean Outcome Stop ON:   +0.1368 ATR
+Difference (ON - OFF):  +0.0313 ATR
+95% Bootstrap CI:       [-0.0527, +0.1161]
+VERDICT TEST 4: FAIL
+
+================================================================================
+TEST 5: MODULE 5 — PROFIT TARGET / EQUILIBRIUM EXIT (z = 0)
+Slice: Slice 5 (Profit Target) [2024-06-21 to 2024-11-10]
+Design: Tested with RANDOM entries (seed 42). Compare Target ON vs Target OFF (stop active).
+Pass Line: Target ON mean > Target OFF mean AND 95% CI low of delta > 0.
+================================================================================
+Random trades tested:     442
+Mean Outcome Target OFF:  -0.1244 ATR
+Mean Outcome Target ON:   -0.0083 ATR
+Difference (ON - OFF):    +0.1161 ATR
+95% Bootstrap CI:         [+0.0147, +0.2218]
+VERDICT TEST 5: PASS
+
+================================================================================
+TEST 6: MODULE 6 — TIME-LIMIT MODULE (6 H4 Candles / 24 Hours)
+Slice: Slice 6 (Time Limit) [2024-11-11 to 2025-04-05]
+Design: Tested with RANDOM entries (seed 42). Compare Time Limit ON (6 bars) vs OFF (up to 24 bars).
+Pass Line: Time Limit ON mean > Time Limit OFF mean AND 95% CI low of delta > 0.
+================================================================================
+Random trades tested:         421
+Mean Outcome Limit OFF (24b): +0.1514 ATR
+Mean Outcome Limit ON (6b):   +0.1500 ATR
+Difference (ON - OFF):        -0.0014 ATR
+95% Bootstrap CI:             [-0.0084, +0.0049]
+VERDICT TEST 6: FAIL
+
+================================================================================
+TEST 7: MODULE 7 — COST & FRICTION MODEL (Full Integrated Run)
+Slice: Slice 7 (Cost Model) [2025-04-06 to 2025-09-12]
+Design: Run full Idea 12 model on Slice 7. Check if Gross > 1.25x Cost.
+Pass Line: Margin Net (Gross - 1.25x Spread - Swap) > 0.0 ATR.
+================================================================================
+Trades executed:        411
+Gross outcome:          +0.1053 ATR
+Spread cost (first):    0.0315 ATR
+Margin Net (1.25x):     +0.0660 ATR
+Win rate:               64.0%
+By Pair:
+  EURUSD  :  56 trades | Gross: +0.1179 ATR | Cost: 0.0228 ATR | Net(1.25x): +0.0895 ATR
+  GBPUSD  :  80 trades | Gross: -0.0350 ATR | Cost: 0.0200 ATR | Net(1.25x): -0.0601 ATR
+  USDCHF  :  66 trades | Gross: +0.2501 ATR | Cost: 0.0339 ATR | Net(1.25x): +0.2077 ATR
+  USDCAD  :  64 trades | Gross: +0.0949 ATR | Cost: 0.0417 ATR | Net(1.25x): +0.0428 ATR
+  NZDUSD  :  68 trades | Gross: +0.1238 ATR | Cost: 0.0531 ATR | Net(1.25x): +0.0574 ATR
+  EURJPY  :  77 trades | Gross: +0.1103 ATR | Cost: 0.0200 ATR | Net(1.25x): +0.0853 ATR
+VERDICT TEST 7: PASS
+
+================================================================================
+FINAL MODULE-BY-MODULE SUMMARY TABLE
+================================================================================
+Module                               Slice      Result   One-Line Reason
+--------------------------------------------------------------------------------
+Module 1: Core Entry Signal          Slice 1    FAIL     Mean +0.0014 ATR, 95% CI [-0.1193, +0.1213], luck 50.2%
+Module 2: Filter 1 (Regime rho<0)    Slice 2    FAIL     Gain +0.0736 ATR, 95% CI [-0.1064, +0.2682], removed 27.2%
+Module 3: Filter 2 (Toll Guard)      Slice 3    FAIL     Gain +0.0762 ATR, 95% CI [-0.1152, +0.2830], removed 26.4%
+Module 4: Stop-Loss (1.5 ATR)        Slice 4    FAIL     Delta +0.0313 ATR, 95% CI [-0.0527, +0.1161]
+Module 5: Target Exit (z=0)          Slice 5    PASS     Delta +0.1161 ATR, 95% CI [+0.0147, +0.2218]
+Module 6: Time Limit (6 candles)     Slice 6    FAIL     Delta -0.0014 ATR, 95% CI [-0.0084, +0.0049]
+Module 7: Cost & Friction Model      Slice 7    PASS     Gross +0.1053 ATR, cost 0.0315 ATR, margin net +0.0660 ATR
+--------------------------------------------------------------------------------
+
+================================================================================
+INTEGRITY CONFIRMATIONS
+================================================================================
+(a) Last candle used:           2025-09-12 20:00:00 (strictly before 2025-09-14)
+(b) Hold-out log unchanged:     PASS (0 -> 0 lines)
+(c) Each slice used once:       PASS (7 slices, 1 test per slice, strictly non-overlapping)
+(d) Total tests run:            7 module tests
+================================================================================

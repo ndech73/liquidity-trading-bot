@@ -1,0 +1,76 @@
+Assumed edge: 0.05 ATR   Margin: 1.25x   Data before 2025-09-14
+
+  pair  tf       hold  spread_atr  swap_atr  required_atr  required_pips  pct_of_hold_move       verdict
+EURJPY M15  4 candles      0.1053    0.0057        0.1388           1.58               6.9          DROP
+EURJPY M15 16 candles      0.1053    0.0230        0.1604           1.83               4.0          DROP
+EURJPY  H1  6 candles      0.0509    0.0167        0.0844           1.99               3.4          DROP
+EURJPY  H1 24 candles      0.0509    0.0666        0.1469           3.46               3.0          DROP
+EURJPY  H4  1 candles      0.0243    0.0053        0.0370           1.83               3.7    BORDERLINE
+EURJPY  H4  6 candles      0.0243    0.0318        0.0702           3.46               2.9          DROP
+EURJPY  D1  1 candles      0.0091    0.0120        0.0264           3.46               2.6 WORTH TESTING
+EURJPY  D1  5 candles      0.0091    0.0598        0.0862          11.32               3.9          DROP
+EURUSD M15  4 candles      0.1354    0.0054        0.1761           1.04               8.8          DROP
+EURUSD M15 16 candles      0.1354    0.0217        0.1964           1.16               4.9          DROP
+EURUSD  H1  6 candles      0.0620    0.0149        0.0962           1.24               3.9          DROP
+EURUSD  H1 24 candles      0.0620    0.0597        0.1521           1.96               3.1          DROP
+EURUSD  H4  1 candles      0.0290    0.0046        0.0420           1.16               4.2    BORDERLINE
+EURUSD  H4  6 candles      0.0290    0.0279        0.0711           1.96               2.9          DROP
+EURUSD  D1  1 candles      0.0106    0.0103        0.0261           1.96               2.6 WORTH TESTING
+EURUSD  D1  5 candles      0.0106    0.0513        0.0774           5.81               3.5          DROP
+GBPUSD M15  4 candles      0.1195    0.0016        0.1514           1.14               7.6          DROP
+GBPUSD M15 16 candles      0.1195    0.0064        0.1575           1.19               3.9          DROP
+GBPUSD  H1  6 candles      0.0555    0.0045        0.0750           1.22               3.1          DROP
+GBPUSD  H1 24 candles      0.0555    0.0179        0.0918           1.49               1.9          DROP
+GBPUSD  H4  1 candles      0.0262    0.0014        0.0345           1.19               3.5    BORDERLINE
+GBPUSD  H4  6 candles      0.0262    0.0085        0.0434           1.49               1.8    BORDERLINE
+GBPUSD  D1  1 candles      0.0098    0.0032        0.0163           1.49               1.6 WORTH TESTING
+GBPUSD  D1  5 candles      0.0098    0.0159        0.0321           2.94               1.4    BORDERLINE
+NZDUSD M15  4 candles      0.2857    0.0012        0.3586           1.76              17.9          DROP
+NZDUSD M15 16 candles      0.2857    0.0048        0.3631           1.78               9.1          DROP
+NZDUSD  H1  6 candles      0.1343    0.0034        0.1721           1.79               7.0          DROP
+NZDUSD  H1 24 candles      0.1343    0.0134        0.1847           1.92               3.8          DROP
+NZDUSD  H4  1 candles      0.0629    0.0010        0.0799           1.78               8.0          DROP
+NZDUSD  H4  6 candles      0.0629    0.0063        0.0865           1.92               3.5          DROP
+NZDUSD  D1  1 candles      0.0245    0.0024        0.0337           1.92               3.4    BORDERLINE
+NZDUSD  D1  5 candles      0.0245    0.0122        0.0459           2.63               2.1    BORDERLINE
+USDCAD M15  4 candles      0.1986    0.0021        0.2508           1.52              12.5          DROP
+USDCAD M15 16 candles      0.1986    0.0082        0.2585           1.56               6.5          DROP
+USDCAD  H1  6 candles      0.0902    0.0056        0.1197           1.59               4.9          DROP
+USDCAD  H1 24 candles      0.0902    0.0224        0.1407           1.87               2.9          DROP
+USDCAD  H4  1 candles      0.0429    0.0018        0.0558           1.56               5.6          DROP
+USDCAD  H4  6 candles      0.0429    0.0106        0.0669           1.87               2.7          DROP
+USDCAD  D1  1 candles      0.0162    0.0040        0.0254           1.87               2.5 WORTH TESTING
+USDCAD  D1  5 candles      0.0162    0.0202        0.0455           3.36               2.0    BORDERLINE
+USDCHF M15  4 candles      0.1667    0.0092        0.2199           1.19              11.0          DROP
+USDCHF M15 16 candles      0.1667    0.0369        0.2545           1.37               6.4          DROP
+USDCHF  H1  6 candles      0.0771    0.0256        0.1284           1.50               5.2          DROP
+USDCHF  H1 24 candles      0.0771    0.1026        0.2246           2.62               4.6          DROP
+USDCHF  H4  1 candles      0.0363    0.0080        0.0555           1.37               5.5          DROP
+USDCHF  H4  6 candles      0.0363    0.0483        0.1058           2.62               4.3          DROP
+USDCHF  D1  1 candles      0.0139    0.0185        0.0406           2.62               4.1    BORDERLINE
+USDCHF  D1  5 candles      0.0139    0.0927        0.1333           8.61               6.0          DROP
+
+MEDIAN REQUIRED EDGE ACROSS PAIRS (ATR of that timeframe)
+tf   hold      
+D1   1 candles     0.0262
+     5 candles     0.0616
+H1   24 candles    0.1495
+     6 candles     0.1080
+H4   1 candles     0.0488
+     6 candles     0.0706
+M15  16 candles    0.2254
+     4 candles     0.1980
+
+VERDICT COUNTS
+verdict         BORDERLINE  DROP  WORTH TESTING
+tf  hold                                       
+D1  1 candles            2     0              4
+    5 candles            3     3              0
+H1  24 candles           0     6              0
+    6 candles            0     6              0
+H4  1 candles            3     3              0
+    6 candles            1     5              0
+M15 16 candles           0     6              0
+    4 candles            0     6              0
+
+Note: a D1 trade entered right at midnight pays about 3x the calm spread.

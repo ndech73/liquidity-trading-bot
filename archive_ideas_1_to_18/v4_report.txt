@@ -1,0 +1,46 @@
+================================================================================
+RULES_v4.md - IDEA 14: H4 TRAP WITH FIXED 1.5 ATR TARGET (k=14)
+================================================================================
+
+--- SECTION 6 VALIDITY CHECKS ---
+Last candle < 2025-09-14            : PASS (Latest: 2025-09-12 20:00:00)
+holdout_access.log unchanged        : PASS (0 -> 0 lines)
+All 6 pairs have trades             : PASS (6/6)
+No overlapping trades per pair      : PASS
+Every entry_pos == signal_pos + 1   : PASS
+All Section 6 validity checks: PASS
+
+--- PERFORMANCE BY PAIR ---
+Pair     Trades   Gross (ATR)    Cost (ATR)     Net (1.25x)    Win Rate  
+------------------------------------------------------------------------
+EURUSD   364           -0.0105        0.0315       -0.0499      49.5%
+GBPUSD   375           -0.0439        0.0235       -0.0733      48.0%
+USDCHF   372           +0.0868        0.0384       +0.0387      53.8%
+USDCAD   368           +0.0943        0.0419       +0.0419      53.0%
+NZDUSD   375           +0.0444        0.0648       -0.0366      51.2%
+EURJPY   397           +0.0667        0.0259       +0.0343      51.6%
+------------------------------------------------------------------------
+Total    2251          +0.0399        0.0376       -0.0071      51.2%
+
+--- EXIT REASONS BREAKDOWN ---
+  stop_loss     :  692 ( 30.7%) | Mean Gross: -1.5001 ATR
+  target_atr    :  742 ( 33.0%) | Mean Gross: +1.5000 ATR
+  gap_exit      :  332 ( 14.7%) | Mean Gross: +0.0492 ATR
+  time_limit    :  485 ( 21.5%) | Mean Gross: -0.0031 ATR
+
+Trades where stop and target both triggered on exit candle: 5 (stop-first applied)
+
+--- TESTS SUMMARY (k=14) ---
+Trades: 2251    ideas tried (k): 14
+Average outcome: +0.0399 ATR    average cost (first): 0.0376 ATR
+
+A  pattern exists   FAIL   99.643% range: -0.0475 to +0.1313 (low end must be above 0)
+B  beats costs      FAIL   outcome minus 1.25x cost: -0.0071 (must be above 0)
+C  beats random     FAIL   beat 9491 of 10000 random runs (94.91%, need >= 99.929%)
+D  repeats          FAIL   pairs above 0: 4/6 (need 4), quarters above 0: 50.0% (need 70%)
+E  enough data      PASS   2251 trades (need 300)
+
+VERDICT: NO EDGE FOUND: failed A, B, C, D
+
+--- TEST LOG ROW (to paste into RULES_v4.md) ---
+| 2026-11-14 | H4 Trap with Fixed 1.5 ATR Target | 14 | FAIL | FAIL | FAIL | FAIL | PASS | - | NO EDGE FOUND: failed A, B, C, D |
