@@ -27,7 +27,8 @@ Once an idea fails its defined pass lines, it is permanently closed with no para
 | **k=16** | H1 Overlap Sweep of Previous Day High/Low | H1 | EURUSD, GBPUSD, EURJPY | **CLOSED** | Failed all 5 pass lines on hold-out (gross -0.0456 R, net -0.0760 R after costs; only 15.6% win rate vs 50-pip target). |
 | **k=17** | AUDJPY H1 Sweep with ATR Percentile Sizing | H1 | AUDJPY | **CLOSED** | Failed Tests A, B, C, D, E (gross +0.0197 ATR, cost 0.1395 ATR, net -0.1198 ATR, only 203 trades, only 30.15% random beat). |
 | **k=18** | Momentum Persistence Check (RULES v5) | H4 & D1 | 6 Unused Pairs | **CLOSED** | Failed all pass lines on both H4 (net -0.1500 ATR) and D1 (net -0.2194 ATR); price exhibited negative persistence (mean reversion). |
+| **k=19** | Intraday Momentum in Crypto (RULES v6) | H1 (12h windows) | BTCUSDT, ETHUSDT | **IN PROGRESS** | Rule pre-registered and committed. Testing development data (earliest to 2025-09-30). Hold-out (2025-10-01 to 2026-09-30) locked. |
 
 ---
 
-Next idea number: k=19
+Next idea number: k=20
