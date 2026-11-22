@@ -15,6 +15,8 @@ dist/
 data/raw/*
 data/processed/*
 data/backtests/*
+backend/data_files/crypto/*
+
 
 # IDE
 .vscode/
