@@ -32,3 +32,6 @@ Once an idea fails its defined pass lines, it is permanently closed with no para
 ---
 
 Next idea number: k=20
+
+Note: holdout_access.log contains 36 entries for Group B hold-out files written on 2026-11-23 during data creation. Their contents were not inspected and no test has used them.
+
