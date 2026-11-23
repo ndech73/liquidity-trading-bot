@@ -28,10 +28,12 @@ Once an idea fails its defined pass lines, it is permanently closed with no para
 | **k=17** | AUDJPY H1 Sweep with ATR Percentile Sizing | H1 | AUDJPY | **CLOSED** | Failed Tests A, B, C, D, E (gross +0.0197 ATR, cost 0.1395 ATR, net -0.1198 ATR, only 203 trades, only 30.15% random beat). |
 | **k=18** | Momentum Persistence Check (RULES v5) | H4 & D1 | 6 Unused Pairs | **CLOSED** | Failed all pass lines on both H4 (net -0.1500 ATR) and D1 (net -0.2194 ATR); price exhibited negative persistence (mean reversion). |
 | **k=19** | Intraday Momentum in Crypto (RULES v6) | H1 (12h windows) | BTCUSDT, ETHUSDT | **CLOSED** | Failed all 5 pass lines on dev data. Net return negative after costs (BTC: -0.1010%, ETH: -0.0446%). Positive in only 1 of 5 full years (2020). Hold-out remains locked. |
+| **k=20** | Crypto Time-of-Day / Overnight Effect (RULES v7) | 8h Windows | BTCUSDT, ETHUSDT | **PAUSED** | Cost Gate passed on ETH (Windows B & C > 0.14%), failed on BTC; paused per protocol awaiting instruction. |
+| **k=21** | Forex Pair Spread, EURUSD vs GBPUSD (RULES v8) | D1 & H4 | EURUSD, GBPUSD | **CLOSED** | H4 failed Gate (gross +0.0141% < cost 0.0172%, net -0.0030%); D1 failed Line 0 (86 trades < 100, inconclusive) and Line 2 (95% CI [-0.1081%, +0.5356%]). |
 
 ---
 
-Next idea number: k=20
+Next idea number: k=22
 
 Note: holdout_access.log contains 36 entries for Group B hold-out files written on 2026-11-23 during data creation. Their contents were not inspected and no test has used them.
 
