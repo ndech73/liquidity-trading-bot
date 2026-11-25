@@ -30,10 +30,11 @@ Once an idea fails its defined pass lines, it is permanently closed with no para
 | **k=19** | Intraday Momentum in Crypto (RULES v6) | H1 (12h windows) | BTCUSDT, ETHUSDT | **CLOSED** | Failed all 5 pass lines on dev data. Net return negative after costs (BTC: -0.1010%, ETH: -0.0446%). Positive in only 1 of 5 full years (2020). Hold-out remains locked. |
 | **k=20** | Crypto Time-of-Day / Overnight Effect (RULES v7) | 8h Windows | BTCUSDT, ETHUSDT | **CLOSED** | Cost Gate passed on ETH (Windows B: +0.1953%, C: +0.1894% > 0.14%) on Half 1, failed on BTC; closed by user before testing Half 2. |
 | **k=21** | Forex Pair Spread, EURUSD vs GBPUSD (RULES v8) | D1 & H4 | EURUSD, GBPUSD | **CLOSED** | H4 failed Gate (gross +0.0141% < cost 0.0172%, net -0.0030%); D1 failed Line 0 (86 trades < 100, inconclusive) and Line 2 (95% CI [-0.1081%, +0.5356%]). |
+| **k=22** | Crypto Extreme Liquidation Reversion (RULES v9) | 5m | BTCUSDT, ETHUSDT | **CLOSED** | Failed on Half 1 (2021-12 to 2023-10): stressed 30 bps net negative (BTC: -0.0642%, ETH: -0.0979%); MC random-entry p-values failed (BTC p=0.1230, ETH p=0.1075); 23/25 BTC & 22/25 ETH grid cells negative at 30 bps. Half 2 & hold-out untouched. |
 
 ---
 
-Next idea number: k=22
+Next idea number: k=23
 
 Note: holdout_access.log contains 36 entries for Group B hold-out files written on 2026-11-23 during data creation. Their contents were not inspected and no test has used them.
 
