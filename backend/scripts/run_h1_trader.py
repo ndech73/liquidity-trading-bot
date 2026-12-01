@@ -1,25 +1,27 @@
 """
 run_h1_trader.py
 ----------------
-Live / Demo trading bot for the $10/Day Cross-Sectional Sniper Strategy:
+Live / Demo trading bot for the Cross-Sectional Sniper Strategy:
   - Instruments: EURUSD, GBPUSD, USDCHF, EURJPY
   - Timeframe: H1 (1-Hour candles)
   - Features:
       * Pre-Trade Guard: Spread check (<= 1.8 pips), Max Deviation (<= 1.5 pips), Rollover Blackout
       * Momentum Confirmation: Enters only when price is actively moving in our direction
-      * Dynamic Breakeven: Moves stop to +1.0 pip once +6.0 pips profit reached
-      * Anti-Early Exit & Runner: Locks +10 pips, trails 5 pips from peak
-      * Daily $10 Circuit Breaker: Halts new trades for the day once +$10.00 realized
+      * Dynamic Breakeven: Moves stop to breakeven once enough profit is reached
+      * Anti-Early Exit & Runner: Locks the target, trails behind the peak
+      * Daily rules (app/guard/daily_limits.py):
+          - at most 2 losing trades a day, then no more trades that day
+          - $10 daily goal: once reached, the $10 is banked (set aside). Only profit
+            above the banked $10 can be risked by later trades
   - Supports both MT5 live execution and dry-run paper simulation.
 """
 
 import argparse
 import sys
 import time
-from collections import defaultdict
-from datetime import datetime, timezone
+from datetime import datetime
 from pathlib import Path
-from typing import Dict, Optional
+from typing import Optional
 
 import numpy as np
 import pandas as pd
@@ -31,6 +33,7 @@ sys.path.insert(0, str(BACKEND))
 from app.config import CONFIG
 from app.execution.mt5_executor import MT5Executor
 from app.exit.sniper_exit_manager import SniperExitManager, SniperTradeState
+from app.guard.daily_limits import DailyRiskLimits
 from app.guard.trade_guard import pip_size, validate_pre_trade
 from app.market_analyzer.math_analyzer import price_derivatives, rolling_statistics
 
@@ -42,7 +45,11 @@ class H1SniperBot:
         self.executor: Optional[MT5Executor] = None
         self.exit_manager = SniperExitManager(lot_size=self.config.lot_size)
         self.active_trade: Optional[SniperTradeState] = None
-        self.daily_pnl: Dict[str, float] = defaultdict(float)
+        self.limits = DailyRiskLimits(
+            daily_target_usd=self.config.daily_target_usd,
+            max_losing_trades=self.config.max_losing_trades_per_day,
+            banked_profit_usd=self.config.banked_profit_usd,
+        )
 
         if not dry_run:
             self.executor = MT5Executor()
@@ -92,7 +99,10 @@ class H1SniperBot:
         server_hour = now.hour
 
         logger.info(f"--- Running H1 Sniper Cycle ({now.strftime('%Y-%m-%d %H:%M:%S')}) ---")
-        logger.info(f"Daily Realized PnL: ${self.daily_pnl[date_str]:+.2f} / ${self.config.daily_target_usd:.2f} Goal")
+        logger.info(
+            f"Daily Realized PnL: ${self.limits.pnl(date_str):+.2f} / ${self.config.daily_target_usd:.2f} Goal | "
+            f"Losing trades: {self.limits.losses(date_str)}/{self.config.max_losing_trades_per_day}"
+        )
 
         # 1. Manage active trade if one exists
         if self.active_trade is not None:
@@ -108,24 +118,33 @@ class H1SniperBot:
                     candle_close=float(last_candle["close"]),
                 )
                 if decision is not None and decision.should_exit:
-                    self.daily_pnl[date_str] += decision.profit_usd
+                    self.limits.record_trade(date_str, decision.profit_usd)
                     logger.success(
                         f"[{sym}] TRADE CLOSED ({decision.exit_reason}) | PnL: {decision.profit_pips:+.1f} pips "
-                        f"(${decision.profit_usd:+.2f}) | New Daily PnL: ${self.daily_pnl[date_str]:+.2f}"
+                        f"(${decision.profit_usd:+.2f}) | New Daily PnL: ${self.limits.pnl(date_str):+.2f}"
                     )
                     self.active_trade = None
 
-        # 2. Check Daily Circuit Breaker ($10/day goal)
-        if self.daily_pnl[date_str] >= self.config.daily_target_usd:
-            logger.success(f"DAILY TARGET REACHED (${self.daily_pnl[date_str]:+.2f} >= ${self.config.daily_target_usd:.2f})! Bot is paused until tomorrow.")
-            return
+                    floor = self.limits.profit_floor(date_str)
+                    if floor is not None:
+                        logger.success(
+                            f"Daily goal reached. ${floor:.2f} is banked and will not be risked. "
+                            f"Day is at ${self.limits.pnl(date_str):+.2f}."
+                        )
 
-        # If already holding a trade, wait for it to complete
+        # 2. If already holding a trade, wait for it to complete
         if self.active_trade is not None:
-            logger.info(f"Holding open position on {self.active_trade.symbol} ({'LONG' if self.active_trade.direction == 1 else 'SHORT'}). Waiting for target/stop.")
+            logger.info(f"Holding open position on {self.active_trade.symbol} ({'LONG' if self.active_trade.direction== 1 else 'SHORT'}). Waiting for target/stop.")
             return
 
-        # 3. Scan all 4 core pairs for statistical stretch with momentum confirmation
+        # 3. Daily rules: loss limit and banked profit (only closed trades count)
+        risk_usd = self.config.stop_pips * self.exit_manager.usd_per_pip
+        allowed, reason = self.limits.allows_new_trade(date_str, risk_usd)
+        if not allowed:
+            logger.warning(f"No new trades: {reason}")
+            return
+
+        # 4. Scan all 4 core pairs for statistical stretch with momentum confirmation
         candidates = []
         for sym in self.config.pairs:
             df = self.fetch_h1_data(sym, count=50)
@@ -202,7 +221,7 @@ class H1SniperBot:
 
 
 def main():
-    parser = argparse.ArgumentParser(description="H1 $10/Day Sniper Trading Bot")
+    parser = argparse.ArgumentParser(description="H1 Sniper Trading Bot")
     parser.add_argument("--live", action="store_true", help="Connect to live MT5 terminal instead of dry-run")
     parser.add_argument("--once", action="store_true", help="Run a single evaluation cycle and exit")
     args = parser.parse_args()
@@ -214,7 +233,7 @@ def main():
         logger.success("Completed single evaluation cycle.")
         return
 
-    logger.info("Starting $10/Day Sniper Bot continuous monitoring loop...")
+    logger.info("Starting Sniper Bot continuous monitoring loop...")
     try:
         while True:
             bot.run_cycle()

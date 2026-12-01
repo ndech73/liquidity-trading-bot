@@ -1,16 +1,19 @@
 """
 config.py
 ---------
-Production configuration for the $10/Day Cross-Sectional Sniper Bot:
-  - Instruments: The 4 Core Profitable Pairs (EURUSD, GBPUSD, USDCHF, EURJPY)
+Production configuration for the Cross-Sectional Sniper Bot:
+  - Instruments: The 4 Core Pairs (EURUSD, GBPUSD, USDCHF, EURJPY)
   - Timeframe: H1 (1-Hour candles)
-  - Daily Target: $10.00 daily profit circuit breaker
-  - Lot Size: 0.10 standard lots ($1.00/pip)
-  - Invalidation Stop: Strict 10.0 pips (-$10.00)
-  - Profit Target: 10.0 pips minimum ($10.00)
-  - Breakeven Strategy: +6.0 pips profit triggers stop move to +1.0 pip
-  - Anti-Early Exit: Floor locked at +10 pips, trails 5 pips from peak
+  - Lot Size: 0.01 standard lots ($0.10 per pip)
+  - Stop Loss: 15 pips   = $1.50 per losing trade
+  - Profit Target: 30 pips = $3.00 per winning trade
+  - Daily rules: at most 2 losing trades a day, then no more trades that day
+  - Daily goal: $10.00. Profit above it is welcome, but not required.
+    Once $10 is reached, a profit floor protects the day (see daily_limits.py)
   - Pre-Trade Guard: Spread <= 1.8 pips, Max Deviation <= 1.5 pips, Rollover blackout
+
+The dollar values above are right only for lot 0.01 and USD-quoted pairs.
+If you change lot_size, change the pip numbers too.
 """
 
 from dataclasses import dataclass
@@ -34,15 +37,19 @@ class BotConfig:
     blackout_hours: Tuple[int, ...] = (0, 1)  # Server hours 0 and 1 (midnight rollover)
 
     # Risk & Sizing Geometry
-    lot_size: float = 0.10            # 0.10 lot ($1.00 per pip)
-    stop_pips: float = 10.0           # Strict 10-pip stop loss (-$10.00 risk)
-    target_pips: float = 10.0         # 10-pip minimum target ($10.00 profit)
-    daily_target_usd: float = 10.0    # Daily profit circuit breaker
+    lot_size: float = 0.01            # 0.01 lot ($0.10 per pip)
+    stop_pips: float = 15.0           # 15-pip stop loss (-$1.50 per losing trade)
+    target_pips: float = 30.0         # 30-pip target (+$3.00 per winning trade)
 
-    # Breakeven & Runner Trailing
-    breakeven_trigger_pips: float = 6.0   # Move stop to breakeven once +6 pips reached
-    breakeven_lock_pips: float = 1.0      # Lock in +1.0 pip at breakeven
-    trailing_pullback_pips: float = 5.0   # Trail 5 pips behind peak once target reached
+    # Daily rules
+    daily_target_usd: float = 10.0        # Goal. Above it is fine, below it is fine
+    max_losing_trades_per_day: int = 2    # After 2 losing trades: no trading that day
+    banked_profit_usd: float = 10.0       # Once the goal is hit, this much is set aside and never risked
+
+    # Breakeven & Runner Trailing (same shape as before, scaled to the 30-pip target)
+    breakeven_trigger_pips: float = 18.0  # Move stop to breakeven once +18 pips reached
+    breakeven_lock_pips: float = 3.0      # Lock in +3 pips at breakeven
+    trailing_pullback_pips: float = 15.0  # Trail 15 pips behind peak once target reached
     max_hold_bars: int = 24               # Time limit: 24 hours
 
 
