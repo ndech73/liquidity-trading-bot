@@ -28,7 +28,7 @@ from app.entry.entry_rules import (
 from app.evaluation.final_sim import simulate_pair as simulate_idea12_pair
 from app.evaluation.outcomes import point_size
 from app.evaluation.resample import resample_m15
-from app.exit.exit_rules import check_stop_loss_exit, check_target_exit
+from backend.app.exit.live_exit import check_stop_loss_exit, check_target_exit
 from app.market_analyzer.math_analyzer import rolling_statistics
 from app.market_analyzer.volatility import atr
 

@@ -9,7 +9,7 @@ import numpy as np
 import pandas as pd
 
 from app.evaluation.outcomes import point_size
-from app.exit.exit_rules import check_stop_loss_exit
+from backend.app.exit.live_exit import check_stop_loss_exit
 
 WEEKDAY_NAME_TO_INT = {
     "monday": 0,

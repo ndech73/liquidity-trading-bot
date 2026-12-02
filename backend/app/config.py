@@ -2,7 +2,8 @@
 config.py
 ---------
 Production configuration for the Cross-Sectional Sniper Bot:
-  - Instruments: The 4 Core Pairs (EURUSD, GBPUSD, USDCHF, EURJPY)
+  - Instruments: 10 pairs (EURUSD, GBPUSD, USDCHF, EURJPY, USDJPY, USDCAD,
+    NZDUSD, AUDUSD, EURGBP, GBPJPY)
   - Timeframe: H1 (1-Hour candles)
   - Lot Size: 0.01 standard lots ($0.10 per pip)
   - Stop Loss: 15 pips   = $1.50 per losing trade
@@ -22,8 +23,11 @@ from typing import Tuple
 
 @dataclass(frozen=True)
 class BotConfig:
-    # Portfolio Scope: The 4 Core Pairs
-    pairs: Tuple[str, ...] = ("EURUSD", "GBPUSD", "USDCHF", "EURJPY")
+    # Portfolio Scope: the original 4 pairs, then the 6 added on 2026-12-02
+    pairs: Tuple[str, ...] = (
+        "EURUSD", "GBPUSD", "USDCHF", "EURJPY",
+        "USDJPY", "USDCAD", "NZDUSD", "AUDUSD", "EURGBP", "GBPJPY",
+    )
     timeframe: str = "H1"
     candle_minutes: int = 60
 

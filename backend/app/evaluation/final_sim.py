@@ -14,7 +14,7 @@ import numpy as np
 import pandas as pd
 
 from app.evaluation.outcomes import point_size
-from app.exit.exit_rules import check_stop_loss_exit, check_target_exit
+from backend.app.exit.live_exit import check_stop_loss_exit, check_target_exit
 
 
 def _simulate_single_path(

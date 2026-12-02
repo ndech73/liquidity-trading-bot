@@ -23,7 +23,7 @@ from app.evaluation.edge_stats import (
     evaluate_edge,
     format_report,
 )
-from app.exit.exit_rules import check_trade_exit
+from backend.app.exit.live_exit import check_trade_exit
 from app.market_analyzer.math_analyzer import rolling_statistics
 from app.market_analyzer.volatility import atr
 

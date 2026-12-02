@@ -7,7 +7,7 @@ Unit tests for mathematical exit decision logic.
 import pandas as pd
 import pytest
 
-from app.exit.exit_rules import ExitDecision, check_trade_exit
+from backend.app.exit.live_exit import ExitDecision, check_trade_exit
 
 
 def make_candle(open_p=1.1000, high=1.1020, low=1.0980, close=1.1010):

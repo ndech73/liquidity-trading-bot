@@ -25,7 +25,7 @@ import pandas as pd
 BACKEND = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(BACKEND))
 
-from app.execution.mt5_executor import MT5Executor
+from backend.app.execution.live_executor import MT5Executor
 from app.guard.trade_guard import pip_size
 from app.market_analyzer.math_analyzer import price_derivatives, rolling_statistics
 from app.market_analyzer.volatility import atr

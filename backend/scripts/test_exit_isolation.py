@@ -29,7 +29,7 @@ from app.data.loader import load_candles
 from app.entry.entry_rules import calculate_invalidation_stop, generate_trap_signals
 from app.evaluation.outcomes import point_size
 from app.evaluation.resample import resample_m15
-from app.exit.exit_rules import check_trade_exit
+from backend.app.exit.live_exit import check_trade_exit
 from app.market_analyzer.math_analyzer import rolling_statistics
 from app.market_analyzer.volatility import atr
 
