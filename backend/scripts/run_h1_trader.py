@@ -8,16 +8,14 @@ H1 Sniper bot. Three ways to run it:
   --live                      Place REAL orders on the MT5 DEMO account.
 
 Rules the bot follows:
-  * Works on CLOSED hourly candles only (the hour still in progress is ignored).
-  * Uses the broker's SERVER time for the rollover blackout and the daily reset.
+  * Works on CLOSED hourly candles only.
+  * Uses the broker's SERVER time.
   * Checks the real spread and price slip before entering.
-  * Enters only in the first 10 minutes of a new hour (like the backtest, which
-    entered at the next candle's open).
-  * The 15-pip stop is placed AT THE BROKER with the order.
-  * At the end of each hour it moves the stop (breakeven, +30 floor, trailing)
-    and closes the trade after 24 hours.
-  * Daily rules (2 losing trades, banked $10) are rebuilt from MT5's own
-    trade history, so a restart cannot reset them.
+  * Enters only in the first 10 minutes of a new hour.
+  * The stop is placed AT THE BROKER with the order.
+  * Daily rules are rebuilt from MT5's own trade history.
+  * From Friday 20:00 server time: closes its trade and opens nothing new.
+  * Writes down why each pair was traded or skipped.
   * Refuses to trade on any account that is not a demo account.
 """
 
@@ -47,9 +45,20 @@ from app.market_analyzer.math_analyzer import price_derivatives, rolling_statist
 
 ENTRY_WINDOW_MINUTES = 10   # only open trades in the first 10 minutes of an hour
 LOOP_SECONDS = 30           # how often the bot wakes up
+WEEKEND_CLOSE_HOUR = 20     # Friday, broker server time
 LOG_DIR = BACKEND / "data_files"
 ENTRIES_CSV = LOG_DIR / "live_entries.csv"
 RESULTS_CSV = LOG_DIR / "live_results.csv"
+DECISIONS_CSV = LOG_DIR / "live_decisions.csv"
+BOT_LOG = LOG_DIR / "bot.log"
+
+
+def is_weekend_block(server_dt: datetime) -> bool:
+    """True from Friday 20:00 until the end of Sunday (server time)."""
+    day = server_dt.weekday()  # Monday = 0, Friday = 4, Sunday = 6
+    if day == 4:
+        return server_dt.hour >= WEEKEND_CLOSE_HOUR
+    return day in (5, 6)
 
 
 def append_csv(path: Path, header: list, row: list) -> None:
@@ -73,6 +82,7 @@ class H1SniperBot:
         self.active_ticket: Optional[int] = None
         self.active_open_epoch: int = 0
         self.last_bar_key: Optional[datetime] = None
+        self.last_weekend_key: Optional[datetime] = None
         self.limits = self._new_limits()
 
         if live:
@@ -85,6 +95,19 @@ class H1SniperBot:
     # ------------------------------------------------------------------
     # Small helpers
     # ------------------------------------------------------------------
+    def _decide(self, server_dt: datetime, symbol: str, status: str, reason: str) -> None:
+        """Write down one decision, on screen and in a CSV file."""
+        if not self.live:
+            mode = "stored"
+        else:
+            mode = "live" if self.send_orders else "no-orders"
+        logger.info(f"DECISION | {symbol} | {status} | {reason}")
+        append_csv(
+            DECISIONS_CSV,
+            ["server_time", "mode", "symbol", "status", "reason"],
+            [server_dt.strftime("%Y-%m-%d %H:%M:%S"), mode, symbol, status, reason],
+        )
+
     def _new_limits(self) -> DailyRiskLimits:
         return DailyRiskLimits(
             daily_target_usd=self.config.daily_target_usd,
@@ -93,7 +116,7 @@ class H1SniperBot:
         )
 
     def _server_now(self) -> datetime:
-        """The broker's clock (live). In stored-data mode, just your local clock."""
+        """The broker's clock (live). In stored-data mode, your local clock."""
         if self.executor:
             tick = self.executor.tick_info(self.config.pairs[0])
             return datetime.fromtimestamp(tick["time"], tz=timezone.utc).replace(tzinfo=None)
@@ -132,7 +155,7 @@ class H1SniperBot:
             if not raw or len(raw) < 2:
                 logger.warning(f"No H1 candles received from MT5 for {symbol}.")
                 return None
-            raw = raw[:-1]  # the last candle is the hour still in progress: drop it
+            raw = raw[:-1]  # drop the hour still in progress
             df = pd.DataFrame(
                 [
                     {
@@ -174,8 +197,12 @@ class H1SniperBot:
             if not self._sync_open_position(day):
                 return
 
+            if is_weekend_block(server_dt):
+                self._handle_weekend(server_dt, bar_key, day)
+                return
+
         if bar_key == self.last_bar_key:
-            return  # same hour as last time, nothing new to look at
+            return
         self.last_bar_key = bar_key
         logger.info(f"--- New hour {bar_key:%Y-%m-%d %H:%M} (server time) ---")
 
@@ -184,11 +211,20 @@ class H1SniperBot:
         if self.active_trade is None:
             self._scan_and_enter(server_dt, day)
         else:
-            logger.info(
-                f"Holding {self.active_trade.symbol} "
-                f"({'LONG' if self.active_trade.direction == 1 else 'SHORT'}). "
-                "Waiting for stop / next hourly update."
-            )
+            side = "LONG" if self.active_trade.direction == 1 else "SHORT"
+            self._decide(server_dt, "ALL", "SKIPPED",
+                         f"Already holding {self.active_trade.symbol} {side}")
+
+    def _handle_weekend(self, server_dt: datetime, bar_key: datetime, day: str) -> None:
+        """Close any open trade (tries again every cycle if it fails)."""
+        if self.active_trade is not None:
+            if self.send_orders:
+                self._close_now("weekend", day)
+            else:
+                logger.warning("Weekend: a trade is open but this is no-orders mode. Close it by hand.")
+        if bar_key != self.last_weekend_key:
+            self.last_weekend_key = bar_key
+            self._decide(server_dt, "ALL", "SKIPPED", "Weekend block: no new trades")
 
     # ------------------------------------------------------------------
     # Keep the bot's memory in step with what MT5 really has
@@ -204,16 +240,16 @@ class H1SniperBot:
         pos = positions[0] if positions else None
 
         if self.active_trade is not None and pos is None:
-            logger.info("The broker closed our trade (stop hit).")
+            logger.info("Our trade is no longer open in MT5.")
             self._finalize_closed(day)
         elif self.active_trade is None and pos is not None:
             self._recover(pos)
         elif pos is not None and pos["sl"] > 0:
-            self.active_trade.active_stop_price = pos["sl"]  # the broker is the truth
+            self.active_trade.active_stop_price = pos["sl"]
         return True
 
     def _recover(self, pos: dict) -> None:
-        """Found an open bot trade (for example after a restart). Rebuild its memory."""
+        """Found an open bot trade (for example after a restart)."""
         symbol = pos["symbol"]
         direction = 1 if pos["type"] == 0 else -1
         open_floor = (pos["time"] // 3600) * 3600
@@ -221,7 +257,7 @@ class H1SniperBot:
         df = self.fetch_closed_h1(symbol, count=60)
         if df is not None:
             since = df[df["epoch"] >= open_floor]
-            prior = since.iloc[:-1]  # the latest closed hour is handled by the normal step
+            prior = since.iloc[:-1]
             highs, lows = list(prior["high"]), list(prior["low"])
 
         self.active_trade = rebuild_trade_state(
@@ -244,11 +280,11 @@ class H1SniperBot:
         logger.warning(
             f"Found an open bot trade on {symbol} "
             f"({'LONG' if direction == 1 else 'SHORT'}, ticket {pos['ticket']}). "
-            "Memory rebuilt from MT5. Continuing to manage it."
+            "Memory rebuilt from MT5."
         )
 
     def _finalize_closed(self, day: str) -> None:
-        """Our trade is gone from MT5. Read the real result, log it, clear memory."""
+        """Our trade is gone from MT5. Read the result, log it, clear memory."""
         st = self.active_trade
         ticket = self.active_ticket
         result = None
@@ -282,7 +318,7 @@ class H1SniperBot:
         floor = self.limits.profit_floor(day)
         if floor is not None:
             logger.success(
-                f"Daily goal reached. ${floor:.2f} is banked and will not be risked. "
+                f"Daily goal reached. ${floor:.2f} is banked. "
                 f"Day is at ${self.limits.pnl(day):+.2f}."
             )
         self.active_trade = None
@@ -297,10 +333,10 @@ class H1SniperBot:
         df = self.fetch_closed_h1(sym, count=60)
         if df is None or df.empty:
             return
-        bar = df.iloc[-1]  # the hour that just closed
+        bar = df.iloc[-1]
         open_floor = (self.active_open_epoch // 3600) * 3600
         if int(bar["epoch"]) < open_floor:
-            return  # no full hour has closed since we entered
+            return
 
         old_stop, old_be = st.active_stop_price, st.breakeven_active
         update = update_after_bar(st, bar_high=float(bar["high"]), bar_low=float(bar["low"]))
@@ -316,8 +352,6 @@ class H1SniperBot:
         margin = 0.1 * pip_size(sym)
         if not stop_is_valid(st.direction, update.new_stop, quote["bid"], quote["ask"],
                              quote["min_stop_distance"], margin):
-            # Price has already fallen back past the new stop. The stop would
-            # have been hit, so leave the trade now.
             self._close_now("stop_inside_price", day)
             return
 
@@ -325,8 +359,8 @@ class H1SniperBot:
         if res.get("success"):
             logger.info(f"[{sym}] Stop moved to {update.new_stop:.5f}")
         else:
-            st.active_stop_price = old_stop  # broker still has the old stop
-            st.breakeven_active = old_be     # so try again next hour
+            st.active_stop_price = old_stop
+            st.breakeven_active = old_be
             logger.warning(f"[{sym}] Could not move the stop: {res}")
 
     def _close_now(self, reason: str, day: str) -> None:
@@ -354,23 +388,25 @@ class H1SniperBot:
         )
         allowed, reason = self.limits.allows_new_trade(day, risk_usd)
         if not allowed:
-            logger.warning(f"No new trades: {reason}")
+            self._decide(server_dt, "ALL", "SKIPPED", reason)
             return
 
         if self.live and server_dt.minute >= ENTRY_WINDOW_MINUTES:
-            logger.info("Too late in this hour to enter. Waiting for the next hour.")
+            self._decide(server_dt, "ALL", "SKIPPED", "Too late in this hour to enter")
             return
 
         if self.send_orders:
             terminal = self.executor.get_terminal_info()
             if not getattr(terminal, "trade_allowed", False):
-                logger.error("Algo Trading is OFF in MT5 (button not green). No order sent.")
+                self._decide(server_dt, "ALL", "SKIPPED", "Algo Trading is OFF in MT5")
                 return
 
+        threshold = self.config.z_score_threshold
         candidates = []
         for sym in self.config.pairs:
             df = self.fetch_closed_h1(sym, count=60)
             if df is None or len(df) < self.config.lookback_bars + 5:
+                self._decide(server_dt, sym, "SKIPPED", "Not enough candle data")
                 continue
 
             last = df.iloc[-1]
@@ -379,14 +415,22 @@ class H1SniperBot:
             c_open = float(last["open"])
             c_close = float(last["close"])
             if np.isnan(z) or np.isnan(vel):
+                self._decide(server_dt, sym, "SKIPPED", "Z-score or velocity could not be calculated")
+                continue
+
+            if abs(z) < threshold:
+                self._decide(server_dt, sym, "SKIPPED",
+                             f"Not stretched enough: Z={z:+.2f}, needs {threshold} either way")
                 continue
 
             direction = 0
-            if z <= -self.config.z_score_threshold and c_close > c_open and vel > 0:
-                direction = 1       # stretched down, bouncing up: LONG
-            elif z >= self.config.z_score_threshold and c_close < c_open and vel < 0:
-                direction = -1      # stretched up, rejecting down: SHORT
+            if z <= -threshold and c_close > c_open and vel > 0:
+                direction = 1
+            elif z >= threshold and c_close < c_open and vel < 0:
+                direction = -1
             else:
+                self._decide(server_dt, sym, "SKIPPED",
+                             f"Stretched (Z={z:+.2f}) but price has not turned back yet")
                 continue
 
             quote = self._quote(sym, c_close)
@@ -400,18 +444,21 @@ class H1SniperBot:
                 max_deviation_pips=self.config.max_deviation_pips,
                 blackout_hours=self.config.blackout_hours,
             )
-            side = "Long" if direction == 1 else "Short"
             if guard.is_valid:
                 candidates.append((abs(z), sym, direction, c_close, quote, guard.spread_pips, z))
             else:
-                logger.warning(f"[{sym}] {side} candidate rejected by Pre-Trade Guard: {guard.rejection_reason}")
+                self._decide(server_dt, sym, "SKIPPED", guard.rejection_reason)
 
         if not candidates:
-            logger.info("Scan complete: no stretch (|Z| >= 2.0) with momentum confirmation this hour.")
+            logger.info("Scan complete: no trade this hour.")
             return
 
         candidates.sort(key=lambda x: x[0], reverse=True)
         best_abs_z, sym, direction, signal_price, quote, spread_pips, z = candidates[0]
+        for other in candidates[1:]:
+            self._decide(server_dt, other[1], "SKIPPED",
+                         f"Passed, but {sym} was stronger (Z={z:+.2f})")
+
         dir_str = "LONG" if direction == 1 else "SHORT"
         logger.success(
             f"[{sym}] SETUP: {dir_str} (|Z|={best_abs_z:.2f}) | signal close {signal_price:.5f} | "
@@ -419,7 +466,7 @@ class H1SniperBot:
         )
 
         if not self.send_orders:
-            logger.info(f"[{sym}] WOULD OPEN {dir_str} {self.config.lot_size} lot. No order sent (no-orders mode).")
+            self._decide(server_dt, sym, "WOULD_OPEN", f"{dir_str}, no order sent")
             return
         self._open_trade(sym, direction, z, signal_price, quote, spread_pips, server_dt)
 
@@ -447,15 +494,15 @@ class H1SniperBot:
             order_type="buy" if direction == 1 else "sell",
             volume=self.config.lot_size,
             stop_loss=planned.initial_stop_price,
-            take_profit=0.0,   # no fixed target: the stop trails instead
+            take_profit=0.0,
             comment="H1Sniper",
         )
         if not res.get("success"):
-            logger.error(f"[{sym}] Order was NOT placed: {res}")
+            self._decide(server_dt, sym, "ORDER_FAILED", str(res))
             return
 
         fill = float(res["price"])
-        slippage_pips = direction * (fill - entry_ref) / p  # positive = worse than quoted
+        slippage_pips = direction * (fill - entry_ref) / p
 
         pos = next((x for x in self.executor.bot_positions() if x["symbol"] == sym), None)
         ticket = pos["ticket"] if pos else int(res["ticket"])
@@ -472,9 +519,11 @@ class H1SniperBot:
         self.active_ticket = ticket
         self.active_open_epoch = open_epoch
 
+        self._decide(server_dt, sym, "OPENED",
+                     f"{'LONG' if direction == 1 else 'SHORT'}, ticket {ticket}")
         logger.success(
-            f"[{sym}] ORDER FILLED: {'LONG' if direction == 1 else 'SHORT'} @ {fill:.5f} | "
-            f"stop {state.active_stop_price:.5f} | slippage {slippage_pips:+.1f} pips | ticket {ticket}"
+            f"[{sym}] ORDER FILLED @ {fill:.5f} | stop {state.active_stop_price:.5f} | "
+            f"slippage {slippage_pips:+.1f} pips | ticket {ticket}"
         )
         append_csv(
             ENTRIES_CSV,
@@ -494,6 +543,9 @@ def main():
                         help="With --live: read live data and show setups, but place no orders")
     parser.add_argument("--once", action="store_true", help="Run one cycle and exit")
     args = parser.parse_args()
+
+    LOG_DIR.mkdir(parents=True, exist_ok=True)
+    logger.add(BOT_LOG, rotation="5 MB")  # also save every message to a file
 
     bot = H1SniperBot(live=args.live, send_orders=not args.no_orders)
     if not args.live:
@@ -520,7 +572,7 @@ def main():
                 logger.exception(f"Cycle failed: {e}")
                 if bot.executor:
                     try:
-                        bot.executor.connect()  # try to reconnect to the bridge
+                        bot.executor.connect()
                     except Exception:
                         pass
             time.sleep(LOOP_SECONDS)
